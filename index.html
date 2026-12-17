@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trip Expenses">
+<meta name="theme-color" content="#f4f3ef">
+<title>Trip Expenses</title>
+<style>
+  :root{
+    --bg:#f4f3ef;--card:#ffffff;--text:#1a1a1a;--muted:#7a7a75;--line:rgba(0,0,0,.08);
+    --chip:#efeee9;--primary:#1a1a1a;--onprimary:#fff;--danger:#c0392b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#111111;--card:#1c1c1e;--text:#f2f2f2;--muted:#9a9a9f;--line:rgba(255,255,255,.08);
+      --chip:#2a2a2d;--primary:#f2f2f2;--onprimary:#111;}
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+    padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+  .wrap{max-width:480px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  h1{font-size:28px;font-weight:700;margin:0;letter-spacing:-.5px}
+  .icon-btn{background:var(--chip);border:none;color:var(--text);border-radius:12px;height:38px;padding:0 12px;font-size:14px}
+  .card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px}
+  .label{font-size:13px;color:var(--muted);margin:0}
+  .total{font-size:40px;font-weight:700;letter-spacing:-1px;margin:2px 0 14px}
+  .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--chip)}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:14px}
+  .legend div{display:flex;align-items:center;gap:8px;font-size:13px}
+  .legend span.v{margin-left:auto;font-weight:600}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .inputs{display:flex;gap:8px;margin-bottom:12px}
+  input,select{font:inherit;font-size:16px;color:var(--text);background:var(--chip);border:none;border-radius:12px;height:46px;padding:0 14px;width:100%;outline:none}
+  input:focus{box-shadow:0 0 0 2px var(--primary)}
+  .amt{flex:1}.note{flex:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:none;background:var(--chip);color:var(--text);border-radius:999px;padding:9px 14px;font-size:14px;display:flex;gap:6px;align-items:center}
+  .chip.on{background:var(--primary);color:var(--onprimary)}
+  .add{width:100%;height:50px;border:none;border-radius:14px;background:var(--primary);color:var(--onprimary);font-size:16px;font-weight:600}
+  .add:active,.chip:active{transform:scale(.97)}
+  .err{color:var(--danger);font-size:13px;margin:0 0 10px;min-height:0}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .info{flex:1;min-width:0}
+  .info .n{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .info .m{font-size:12px;color:var(--muted);margin-top:2px}
+  .price{font-weight:600;font-size:15px}
+  .del{background:none;border:none;color:var(--muted);font-size:18px;padding:6px}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:18px 0}
+  .filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;padding-bottom:4px}
+  .filters .chip{padding:6px 12px;font-size:13px;white-space:nowrap}
+  .settings{display:none}.settings.show{display:block}
+  .srow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .srow label{font-size:14px;width:110px;flex-shrink:0}
+  .ghost{background:none;border:1px solid var(--line);color:var(--text);border-radius:12px;height:44px;width:100%;font-size:15px;margin-top:6px}
+  .ghost.danger{color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Balkan trip</h1>
+    <button class="icon-btn" id="toggleSettings">⚙︎ Settings</button>
+  </header>
+
+  <div class="card settings" id="settings">
+    <div class="srow"><label>Trip name</label><input id="tripName"></div>
+    <div class="srow"><label>Currency</label>
+      <select id="currency">
+        <option value="EUR">€ Euro</option><option value="USD">$ US dollar</option>
+        <option value="RSD">RSD Serbian dinar</option><option value="BAM">KM Bosnian mark</option>
+        <option value="ALL">L Albanian lek</option><option value="MKD">ден Macedonian denar</option>
+      </select></div>
+    <div class="srow"><label>Budget</label><input id="budget" type="number" inputmode="decimal" placeholder="Optional"></div>
+    <button class="ghost" id="exportBtn">Export to CSV (opens in Excel)</button>
+    <button class="ghost danger" id="clearBtn">Delete all expenses</button>
+  </div>
+
+  <div class="card">
+    <p class="label">Total spent</p>
+    <div class="total" id="total">€0.00</div>
+    <p class="label" id="budgetLine" style="margin:-8px 0 12px"></p>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="card">
+    <div class="inputs">
+      <input class="amt" id="amt" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
+      <input class="note" id="note" type="text" placeholder="Dinner in Kotor">
+    </div>
+    <div class="inputs"><input id="date" type="date"></div>
+    <div class="chips" id="chips"></div>
+    <p class="err" id="err"></p>
+    <button class="add" id="add">+ Add expense</button>
+  </div>
+
+  <div class="card">
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  {k:"flight", l:"Flight",        e:"✈️", c:"#378ADD"},
+  {k:"stay",   l:"Accommodation", e:"🛏️", c:"#7F77DD"},
+  {k:"food",   l:"Food",          e:"🍽️", c:"#D85A30"},
+  {k:"act",    l:"Activity",      e:"🎟️", c:"#1D9E75"},
+  {k:"gas",    l:"Gas",           e:"⛽", c:"#BA7517"},
+  {k:"car",    l:"Rental",        e:"🚗", c:"#D4537E"}
+];
+const KEY = "tripExpensesV1";
+const $ = id => document.getElementById(id);
+
+let state = { name:"Balkan trip", currency:"EUR", budget:"", items:[] };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = Object.assign(state, s); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+let sel = "food", filter = "all";
+const today = () => new Date().toISOString().slice(0,10);
+$("date").value = today();
+
+function money(v){
+  try { return new Intl.NumberFormat(undefined,{style:"currency",currency:state.currency}).format(v); }
+  catch(e){ return v.toFixed(2) + " " + state.currency; }
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+
+function renderChips(){
+  $("chips").innerHTML = CATS.map(c =>
+    `<button class="chip ${c.k===sel?"on":""}" data-k="${c.k}">${c.e} ${c.l}</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { sel = b.dataset.k; renderChips(); });
+}
+
+function render(){
+  $("title").textContent = state.name || "My trip";
+  const total = state.items.reduce((s,x)=>s+x.a,0);
+  $("total").textContent = money(total);
+
+  const b = parseFloat(state.budget);
+  $("budgetLine").textContent = b > 0
+    ? (total <= b ? money(b-total) + " left of " + money(b) : money(total-b) + " over budget")
+    : "";
+
+  const sums = CATS.map(c => ({...c, s: state.items.filter(x=>x.c===c.k).reduce((a,x)=>a+x.a,0)}));
+  $("bar").innerHTML = total ? sums.filter(c=>c.s>0).map(c =>
+    `<div style="width:${c.s/total*100}%;background:${c.c}"></div>`).join("") : "";
+  $("legend").innerHTML = sums.map(c =>
+    `<div><span class="dot" style="background:${c.c}"></span>${c.l}<span class="v">${money(c.s)}</span></div>`).join("");
+
+  $("filters").innerHTML = [{k:"all",l:"All",e:""}].concat(CATS).map(c =>
+    `<button class="chip ${filter===c.k?"on":""}" data-k="${c.k}">${c.e} ${c.l}</button>`).join("");
+  $("filters").querySelectorAll(".chip").forEach(btn => btn.onclick = () => { filter = btn.dataset.k; render(); });
+
+  const shown = state.items
+    .map((x,i)=>({...x,i}))
+    .filter(x => filter==="all" || x.c===filter)
+    .sort((a,b)=> (b.d||"").localeCompare(a.d||"") || b.i-a.i);
+
+  $("list").innerHTML = shown.length ? shown.map(x => {
+    const c = CATS.find(z=>z.k===x.c) || CATS[0];
+    const d = x.d ? new Date(x.d+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}) : "";
+    return `<div class="row">
+      <div class="ic" style="background:${c.c}22">${c.e}</div>
+      <div class="info"><div class="n">${esc(x.n || c.l)}</div><div class="m">${c.l} · ${d}</div></div>
+      <div class="price">${money(x.a)}</div>
+      <button class="del" data-i="${x.i}" aria-label="Delete">✕</button></div>`;
+  }).join("") : `<div class="empty">Add your first expense above.</div>`;
+
+  $("list").querySelectorAll(".del").forEach(btn => btn.onclick = () => {
+    if (confirm("Delete this expense?")) { state.items.splice(+btn.dataset.i,1); save(); render(); }
+  });
+}
+
+$("add").onclick = () => {
+  const a = parseFloat($("amt").value);
+  if (!(a > 0)) { $("err").textContent = "Enter an amount first."; return; }
+  state.items.push({ a: Math.round(a*100)/100, c: sel, n: $("note").value.trim(), d: $("date").value || today() });
+  save();
+  $("amt").value = ""; $("note").value = ""; $("err").textContent = "";
+  $("amt").blur(); $("note").blur();
+  render();
+};
+$("amt").oninput = () => $("err").textContent = "";
+
+$("toggleSettings").onclick = () => $("settings").classList.toggle("show");
+$("tripName").value = state.name;
+$("currency").value = state.currency;
+$("budget").value = state.budget;
+$("tripName").oninput = e => { state.name = e.target.value; save(); render(); };
+$("currency").onchange = e => { state.currency = e.target.value; save(); render(); };
+$("budget").oninput = e => { state.budget = e.target.value; save(); render(); };
+
+$("clearBtn").onclick = () => {
+  if (confirm("Delete ALL expenses? This can't be undone.")) { state.items = []; save(); render(); }
+};
+$("exportBtn").onclick = async () => {
+  const rows = [["Date","Category","Description","Amount","Currency"]].concat(
+    state.items.map(x => [x.d, (CATS.find(c=>c.k===x.c)||{}).l, x.n, x.a, state.currency]));
+  const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const file = new File([csv], "trip-expenses.csv", {type:"text/csv"});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:"Trip expenses"}); return; } catch(e){}
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = "trip-expenses.csv"; a.click();
+};
+
+renderChips(); render();
+</script>
+</body>
+</html>
